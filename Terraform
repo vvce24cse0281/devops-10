@@ -31,6 +31,11 @@ resource "docker_container" "web_server" {
   }
   networks_advanced {
 
+
+  }
+}
+
+
 terraform init
 terraform fmt
 terraform validate
@@ -41,5 +46,3 @@ in browser http://localhost:8081
 in code change the port no  to 8000
 start the steps from plan now comes for both 8000 and 8070
     name = docker_network.lab_net.name
-  }
-}
