@@ -26,3 +26,9 @@ pm.test("Status 200", () => pm.response.to.have.status(200));
 GET http://localhost:4000/posts/2
 Tests:
 pm.test("Status 404", () => pm.response.to.have.status(404));
+
+docker pull anilkumarbh/abh-json:1.0
+docker images
+docker run -d -p 5000:5000 --name abh-json-container anilkumarbh/abh-json:1.0
+docker rm -f devops-api
+docker run -d --name devops-api -p 4000:3000 anilkumarbh/abh-json:1.0
