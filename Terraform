@@ -27,16 +27,13 @@ resource "docker_container" "web_server" {
 
   ports {
     internal = 80
-    external = 8081
+    external = 8080
   }
+
   networks_advanced {
-
-        name = docker_network.lab_net.name
-
-
+    name = docker_network.lab_net.name
   }
 }
-
 
 terraform init
 terraform fmt
@@ -47,4 +44,4 @@ docker ps
 in browser http://localhost:8081
 in code change the port no  to 8000
 start the steps from plan now comes for both 8000 and 8070
-    name = docker_network.lab_net.name
+    
