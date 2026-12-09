@@ -31,6 +31,8 @@ resource "docker_container" "web_server" {
   }
   networks_advanced {
 
+        name = docker_network.lab_net.name
+
 
   }
 }
