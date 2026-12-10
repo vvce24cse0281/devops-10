@@ -1,0 +1,150 @@
+EXPERIMENT 10
+AUTOMATED DOCKER IMAGE LIFECYCLE WITHIN JENKINS PIPELINES
+
+STEP 1: START DOCKER REGISTRY
+
+Open CMD or VS Code Terminal and enter:
+
+docker run -d -p 5000:5000 --restart=always --name local-registry registry:2
+
+docker ps
+
+
+STEP 2: CREATE PROJECT FILES
+
+Create a folder named:
+Jenkins-Docker-CI
+
+Inside this folder, create these THREE files.
+
+
+FILE 1: app.py
+
+print("anilkumar b h")
+
+
+FILE 2: Dockerfile
+
+FROM python:3.9-slim
+WORKDIR /app
+COPY app.py .
+CMD ["python", "app.py"]
+
+
+FILE 3: Jenkinsfile
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Test Application') {
+            steps {
+                bat 'python app.py'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                bat 'docker build -t abh-app:1 .'
+            }
+        }
+
+        stage('Tag Docker Image') {
+            steps {
+                bat 'docker tag abh-app:1 localhost:5000/abh-app:1'
+            }
+        }
+
+        stage('Push Docker Image') {
+            steps {
+                bat 'docker push localhost:5000/abh-app:1'
+            }
+        }
+    }
+}
+
+
+STEP 3: UPLOAD TO GITHUB
+
+1. Open GitHub.
+2. Create a repository named Jenkins-Docker-CI.
+3. Upload all three files:
+   - app.py
+   - Dockerfile
+   - Jenkinsfile
+4. Commit the files to the main branch.
+
+
+STEP 4: OPEN JENKINS
+
+1. Open your browser.
+2. Enter:
+
+http://localhost:8080
+
+3. Log in to Jenkins.
+4. Make sure Git and Pipeline plugins are installed.
+
+
+STEP 5: CREATE JENKINS PIPELINE
+
+1. Click New Item.
+2. Enter name: Jenkins-Docker-CI.
+3. Select Pipeline.
+4. Click OK.
+5. Go to Pipeline section.
+6. Select Pipeline script from SCM.
+7. SCM: Git.
+8. Enter your GitHub repository URL.
+9. Branch: */main
+10. Script Path: Jenkinsfile
+11. Click Save.
+12. Click Build Now.
+
+
+STEP 6: CHECK DOCKER REGISTRY
+
+Open your browser and enter:
+
+http://localhost:5000/v2/abh-app/tags/list
+
+Expected output:
+
+{"name":"abh-app","tags":["1"]}
+
+
+STEP 7: PULL AND RUN DOCKER IMAGE
+
+Open CMD and enter these commands one by one:
+
+docker rmi localhost:5000/abh-app:1
+
+docker pull localhost:5000/abh-app:1
+
+docker run --rm localhost:5000/abh-app:1
+
+Expected output:
+
+anilkumar b h
+
+
+STEP 8: CHECK JENKINS OUTPUT
+
+1. Open Jenkins.
+2. Open Jenkins-Docker-CI.
+3. Click the latest build number.
+4. Click Console Output.
+5. Check that all pipeline stages are successful.
+
+
+RESULT:
+
+The Jenkins pipeline successfully automates application testing,
+Docker image building, tagging, and pushing the image to a local
+Docker registry. The image is successfully pulled and executed.
