@@ -1,0 +1,63 @@
+# 1. Check Kubernetes
+kubectl version --client
+kubectl cluster-info
+kubectl get nodes
+
+# 2. Create project folder
+mkdir Kubernetes
+cd Kubernetes
+
+# 3. Apply Deployment
+kubectl apply -f deployment.yaml
+
+# 4. Apply Service
+kubectl apply -f service.yaml
+
+# 5. Check Pods and Services
+kubectl get pods
+kubectl get deployments
+kubectl get services
+kubectl get pods -o wide
+
+# 6. Check Service Endpoints
+kubectl get endpointslices -l kubernetes.io/service-name=web-app-service
+
+# 7. Start temporary test client
+kubectl run test-client --image=curlimages/curl:latest --restart=Never -it --rm -- sh
+
+# 8. Send 20 HTTP requests (inside test-client)
+for i in $(seq 1 20); do
+echo "Request $i"
+curl -s http://web-app-service
+echo
+done
+
+# 9. Continuous requests (inside test-client)
+while true; do
+curl -s http://web-app-service
+echo
+sleep 1
+done
+
+# Press CTRL+C and type:
+exit
+
+# 10. Scale Deployment from 3 to 5
+kubectl scale deployment web-app-deployment --replicas=5
+kubectl get deployment
+kubectl get pods
+
+# 11. Test automatic recovery
+kubectl get pods
+
+# Replace POD_NAME with actual Pod name
+kubectl delete pod POD_NAME
+
+# Watch replacement Pod
+kubectl get pods -w
+
+# Press CTRL+C
+
+# 12. Clean up
+kubectl delete -f service.yaml
+kubectl delete -f deployment.yaml
